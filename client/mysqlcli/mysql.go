@@ -77,7 +77,13 @@ func Connect(addr, user, pwd, dbName string, options ...Option) error {
 	if err = sqlDB.Ping(); err != nil {
 		return fmt.Errorf("mysql 连接测试失败 [%s]: %w", addr, err)
 	}
-
+	
+	// 设置连接池参数
+	sqlDB.SetConnMaxIdleTime(10 * time.Minute)
+	sqlDB.SetConnMaxLifetime(15 * time.Minute)
+	sqlDB.SetMaxIdleConns(6)
+	sqlDB.SetMaxOpenConns(50)
+	
 	// 全部成功，赋值给全局变量
 	db = gormDB
 	zlog.Info().Str("addr", addr).Msg("mysql 连接成功")

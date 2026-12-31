@@ -87,8 +87,18 @@ pgsqlcli.Connect(addr, user, pwd, dbName,
     pgsqlcli.WithSSLMode("disable"),
 )
 
-// Redis
-rediscli.Connect([]string{addr},
+// Redis（第一个参数为当前服务的 key 前缀，必填）
+rediscli.Connect("user-service", []string{addr},
+    rediscli.WithDB(0),
+    rediscli.WithUserAndPass(user, pwd),
+)
+
+// 业务 key 只需传后半段，前缀由封装层自动拼接：
+// key "token:1" => 实际写入 "user-service:token:1"
+
+// 兼容历史无前缀服务：显式传入空前缀 + WithNoKeyPrefix
+rediscli.Connect("", []string{addr},
+    rediscli.WithNoKeyPrefix(),
     rediscli.WithDB(0),
     rediscli.WithUserAndPass(user, pwd),
 )
@@ -197,6 +207,7 @@ gog/
 ## 注意事项
 
 - MySQL/PostgreSQL 连接失败时会 panic，建议在 K8s 环境中配置重启策略
+- Redis 连接必须传入当前服务的 key 前缀，为空会直接返回错误；多个服务共用一个 Redis 时不会互相覆盖 key
 - IP 限流基于内存缓存，适合面向用户的单实例服务
 - 日志默认使用结构化 JSON 格式输出
 
