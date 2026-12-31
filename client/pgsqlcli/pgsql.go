@@ -90,13 +90,14 @@ func Connect(addr, user, pwd, dbName string, options ...Option) error {
 		return fmt.Errorf("pgsql 获取底层连接失败 [%s]: %w", addr, err)
 	}
 	if err = sqlDB.Ping(); err != nil {
+		_ = sqlDB.Close()
 		return fmt.Errorf("pgsql 连接测试失败 [%s]: %w", addr, err)
 	}
 	
 	// 设置连接池参数
 	sqlDB.SetConnMaxIdleTime(10 * time.Minute)
 	sqlDB.SetConnMaxLifetime(15 * time.Minute)
-	sqlDB.SetMaxIdleConns(6)
+	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetMaxOpenConns(50)
 	
 	// 全部成功，赋值给全局变量
